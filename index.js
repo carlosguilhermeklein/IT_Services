@@ -557,7 +557,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const top = (screen.height / 2) - (height / 2);
       
       window.open(
-        'http://ia.gotalimpa.com.br', 
+        'https://chatgpt.com/', 
         'ChatbotIA', 
         `width=${width},height=${height},top=${top},left=${left},toolbar=no,menubar=no,scrollbars=yes,resizable=yes`
       );
