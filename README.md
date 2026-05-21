@@ -32,8 +32,8 @@ A arquitetura é dividida em submódulos independentes ("Blueprints"):
 
 **1. Clone o repositório:**
 ```bash
-git clone https://github.com/carlosguilhermeklein/it-services-hub.git
-cd it-services-hub
+git clone https://github.com/carlosguilhermeklein/IT_Services.git
+cd IT_Services
 ```
 
 **2. Instale as dependências via Pip:**
