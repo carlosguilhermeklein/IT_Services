@@ -1,0 +1,84 @@
+{% extends 'layout.html' %}
+{% block title %}Gerenciar Usuários{% endblock %}
+
+{% block content %}
+<div class="header-actions">
+    <h1 class="page-title">Usuários da TI</h1>
+    <button class="btn btn-primary" onclick="document.getElementById('modalNovoUsuario').style.display='block'">
+        Novo Usuário
+    </button>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-title">Total de Usuários</div>
+        <div class="stat-value">{{ usuarios|length }}</div>
+    </div>
+</div>
+
+<div class="data-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Usuário</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in usuarios %}
+            <tr>
+                <td>#{{ u.id }}</td>
+                <td><strong>{{ u.username }}</strong> {% if u.username == session['username'] %}<span class="badge badge-success">Você</span>{% endif %}</td>
+                <td>
+                    {% if u.username != 'admin' %}
+                    <form action="/usuarios/deletar/{{ u.id }}" method="POST" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja deletar este usuário?');">
+                        <button type="submit" class="btn btn-danger btn-sm" title="Excluir">Excluir</button>
+                    </form>
+                    {% else %}
+                    <span style="color: #64748b; font-size: 0.85rem; margin-right: 10px;">Admin fixo</span>
+                    {% endif %}
+                    
+                    <form action="/usuarios/senha/{{ u.id }}" method="POST" style="display:inline-flex; gap: 5px; margin-left: 10px;">
+                        <input type="password" name="new_password" placeholder="Nova Senha" required style="padding: 4px 8px; border-radius: 4px; border: 1px solid #cbd5e1; width: 120px; font-size: 0.85rem;">
+                        <button type="submit" class="btn btn-primary btn-sm" style="padding: 4px 8px;" title="Salvar Senha">Salvar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            {% if not usuarios %}
+            <tr>
+                <td colspan="3" style="text-align: center; color: #64748b;">Nenhum usuário cadastrado.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Novo Usuário -->
+<div id="modalNovoUsuario" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="document.getElementById('modalNovoUsuario').style.display='none'">&times;</span>
+        <h2>Cadastrar Novo Usuário</h2>
+        <form action="/usuarios/novo" method="POST" class="edit-form">
+            <div class="form-group">
+                <label>Nome de Usuário (Login)</label>
+                <input type="text" name="username" required>
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px;">Criar Usuário</button>
+        </form>
+    </div>
+</div>
+
+<script>
+window.onclick = function(event) {
+    if (event.target == document.getElementById('modalNovoUsuario')) {
+        document.getElementById('modalNovoUsuario').style.display = "none";
+    }
+}
+</script>
+{% endblock %}

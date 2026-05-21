@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IP Manager - {% block title %}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="flash-messages">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash-alert flash-{{ category }}">
+            {% if category == 'success' %}
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            {% else %}
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            {% endif %}
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="5" r="2"/>
+          <circle cx="5" cy="19" r="2"/>
+          <circle cx="19" cy="19" r="2"/>
+          <path d="M12 7v4M12 11l-5 6M12 11l5 6"/>
+        </svg>
+      </div>
+      <div class="brand-info">
+        <h2>Mobile Control</h2>
+        <span>Gestão de Linhas</span>
+      </div>
+    </div>
+
+    <div class="sidebar-nav-group">
+      <div class="nav-label">Navegação</div>
+      <ul class="nav-menu">
+        <li>
+          <a href="{{ url_for('linhas.linhas_dashboard') }}" class="nav-item {% if request.endpoint == 'linhas.linhas_dashboard' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+            Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('linhas.linhas_gestao') }}" class="nav-item {% if request.endpoint == 'linhas.linhas_gestao' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+            Linhas Móveis
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('linhas.linhas_auditoria') }}" class="nav-item {% if request.endpoint == 'linhas.linhas_auditoria' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            Auditoria
+          </a>
+        </li>
+      </ul>
+    </div>
+
+
+    <div class="sidebar-status">
+      <div class="status-label">Hub de Sistemas</div>
+      <div class="status-list">
+        <a href="/" class="btn btn-outline" style="width: 100%; justify-content: center;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
+          Voltar ao Hub
+        </a>
+      </div>
+    </div>
+
+    <div class="sidebar-footer" style="display: flex; align-items: center;">
+      <div class="user-avatar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="user-info" style="flex: 1; margin-left: 10px;">
+        <span class="user-name">{{ session.get('username', 'Usuário')|capitalize }}</span>
+        <span class="user-role">{{ session.get('role', 'Admin')|capitalize }}</span>
+      </div>
+      <a href="/logout" title="Sair" style="color: #ef4444; margin-left: auto;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+    
+    <!-- Link GitHub cgklein -->
+    <div style="text-align: center; margin-top: 50px; padding-bottom: 20px; font-size: 0.85rem; color: rgba(255, 255, 255, 0.5); font-family: 'Inter', sans-serif;">
+      made By <a href="https://github.com/carlosguilhermeklein" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; transition: color 0.2s; font-weight: 600;" onmouseover="this.style.color='#3b82f6'" onmouseout="this.style.color='rgba(255, 255, 255, 0.5)'">cgklein</a>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <script>
+    setTimeout(() => {
+      document.querySelectorAll('.flash-alert').forEach(alert => {
+        alert.style.opacity = '0';
+        setTimeout(() => alert.remove(), 300);
+      });
+    }, 5000);
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

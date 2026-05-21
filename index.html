@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IT Services Portal</title>
+
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=VT323&display=swap">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="assets/computer.png">
+</head>
+<body>
+    <!-- Terminal Overlay for Hacker Mode -->
+    <div id="scanline" class="scanline hidden"></div>
+
+    <div class="container">
+        <header class="hub-header">
+            <div class="hub-header-inner">
+                <div class="hub-logo">
+                    <div class="hub-logo-icon" id="hacker-toggle" style="cursor: pointer;" title="Easter Egg">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/>
+                            <path d="M8 21h8M12 17v4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="hub-logo-title">IT Services</span>
+                        <span class="hub-logo-sub">Portal de Sistemas</span>
+                    </div>
+                </div>
+                
+                <div class="hub-time-container">
+                    <div id="weatherWidget" style="font-size: 1rem; font-weight: 600; text-align: center; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; padding: 0 20px; white-space: nowrap;">🌡️ --°C</div>
+                    <div class="hub-time" id="clockWidget">Bom dia! 00:00</div>
+                    
+                    <div class="header-controls" style="margin-left: 15px; display: flex; align-items: center; gap: 15px;">
+                        <!-- Botão Gestão de Sistemas -->
+                        <button onclick="document.getElementById('modalSistemas').classList.remove('hidden')" class="admin-icon-btn" title="Gestão de Sistemas">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                        </button>
+                        <!-- Botões Administrativos -->
+                        <button onclick="document.getElementById('modalUsers').classList.remove('hidden')" class="admin-icon-btn" title="Gestão de Usuários">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </button>
+                        <button id="toolsBtn" class="admin-icon-btn" title="Ferramentas TI">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                        </button>
+
+                        <label class="switch">
+                            <input type="checkbox" id="theme-toggle">
+                            <span class="slider">
+                                <img id="sun-icon" class="theme-icon" src="https://cdn-icons-png.flaticon.com/512/439/439842.png" alt="Sun Icon">
+                                <img id="moon-icon" class="theme-icon" src="https://cdn-icons-png.flaticon.com/512/667/667421.png" alt="Moon Icon">
+                            </span>
+                        </label>
+                        <a href="/logout" style="color: #ef4444; font-weight: 600; text-decoration: none; padding: 6px 12px; border: 1px solid #ef4444; border-radius: 8px; transition: all 0.2s;" onmouseover="this.style.background='#ef4444'; this.style.color='#fff';" onmouseout="this.style.background='transparent'; this.style.color='#ef4444';">Sair</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Ticker de Notícias -->
+        <div class="news-ticker-container">
+            <div class="news-ticker-content" id="newsTicker">
+                <span><span class="news-dot"></span>Carregando as últimas notícias de Cibersegurança...</span>
+            </div>
+        </div>
+
+        <!-- Seção de Busca e Filtros -->
+        <div class="controls-section">
+            <div class="search-container">
+                <input type="search" id="searchInput" placeholder="Buscar sistemas ou serviços..." autocomplete="off">
+            </div>
+            <div class="category-tabs" id="categoryTabs">
+                <button class="tab-btn active" data-filter="all">Todos</button>
+                <button class="tab-btn" data-filter="interno">🏠 Interno</button>
+                <button class="tab-btn" data-filter="favoritos">⭐ Mais Usados</button>
+                <button class="tab-btn" data-filter="infra">Infraestrutura</button>
+                <button class="tab-btn" data-filter="monitoramento">Monitoramento</button>
+                <button class="tab-btn" data-filter="gestao">Gestão</button>
+                <button class="tab-btn" data-filter="operadoras">Operadoras</button>
+                <button class="tab-btn" data-filter="outros">Outros</button>
+            </div>
+        </div>
+
+        <main>
+            <!-- Área de Favoritos (Dinâmica) -->
+            <div id="favorites-section" style="display: none; margin-bottom: 2rem;">
+                <h2 class="section-title">⭐ Mais Usados</h2>
+                <div class="services-grid" id="favorites-grid">
+                    <!-- Preenchido pelo JS -->
+                </div>
+                <hr class="separator-line">
+            </div>
+
+            <div class="services-grid" id="main-services-grid">
+                {% for sistema in sistemas %}
+                <a href="{{ sistema.url }}" 
+                   {% if not sistema.url.startswith('/') and sistema.url != '#' %}target="_blank" rel="noopener"{% endif %} 
+                   class="service-card stagger-load {% if sistema.opcoes_submenu %}has-submenu{% endif %}" 
+                   data-id="sys_{{ sistema.id }}" 
+                   data-category="{{ sistema.categoria }}" 
+                   data-checkurl="{{ sistema.check_url or '' }}" 
+                   {% if sistema.opcoes_submenu %}data-options='{{ sistema.opcoes_submenu|safe }}'{% endif %}>
+                    <div class="card-content">
+                        <span class="status-dot unknown"></span>
+                        <img src="{{ sistema.icone }}" alt="{{ sistema.nome }} Logo" class="service-logo">
+                        <span class="service-name">{{ sistema.nome }}</span>
+                        <span class="service-desc">{{ sistema.descricao }}</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </main>
+
+        <footer style="text-align: center; margin-top: 20px; padding-bottom: 20px;">
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px;">
+                IT Services
+                <a href="https://i.pinimg.com/474x/2f/c5/42/2fc5429cc937124e13e1b4ff059bc1c5.jpg" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">Portal</a>
+                &copy; <span id="current-year"></span>
+            </p>
+            <div style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.6); font-family: 'Inter', sans-serif;">
+              made By <a href="https://github.com/carlosguilhermeklein" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; transition: color 0.2s; font-weight: 600;" onmouseover="this.style.color='#3b82f6'" onmouseout="this.style.color='rgba(255, 255, 255, 0.6)'">cgklein</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal Padrão (Usado para VMware e Ferramentas) -->
+    <div id="modal" class="modal hidden">
+        <div class="modal-content">
+            <button id="modal-close" class="modal-close">×</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Modal Gestão de Sistemas -->
+    <div id="modalSistemas" class="modal hidden">
+        <div class="modal-content" style="max-width: 900px; padding: 30px;">
+            <button class="modal-close" onclick="document.getElementById('modalSistemas').classList.add('hidden')">×</button>
+            <h2 style="margin-bottom: 20px; font-size: 1.5rem;">📱 Gestão de Sistemas (Cards)</h2>
+            
+            <div style="max-height: 400px; overflow-y: auto; margin-bottom: 20px;">
+                <table style="width: 100%; text-align: left; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--card-border);">
+                            <th style="padding: 10px; font-weight: 600;">ID</th>
+                            <th style="padding: 10px; font-weight: 600;">Nome</th>
+                            <th style="padding: 10px; font-weight: 600;">Categoria</th>
+                            <th style="padding: 10px; font-weight: 600;">URL</th>
+                            <th style="padding: 10px; font-weight: 600;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sys in sistemas %}
+                        <tr style="border-bottom: 1px solid var(--card-border);">
+                            <td style="padding: 10px; color: var(--text-secondary);">#{{ sys.id }}</td>
+                            <td style="padding: 10px; font-weight: 500;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <img src="{{ sys.icone }}" width="24" height="24" style="object-fit: contain;">
+                                    {{ sys.nome }}
+                                </div>
+                            </td>
+                            <td style="padding: 10px;">{{ sys.categoria }}</td>
+                            <td style="padding: 10px; font-size: 0.8rem; color: var(--text-secondary); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ sys.url }}</td>
+                            <td style="padding: 10px;">
+                                <button type="button" onclick='editarSistema({{ sys.id }}, {{ sys.nome|tojson }}, {{ sys.descricao|tojson }}, "{{ sys.categoria }}", {{ sys.url|tojson }}, {{ sys.icone|tojson }}, {{ sys.check_url|tojson }}, {{ sys.opcoes_submenu|tojson }})' style="background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; font-weight: 600; margin-right: 5px;" title="Editar Card">✏️ Editar</button>
+                                <form action="/sistemas/deletar/{{ sys.id }}" method="POST" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja deletar este sistema?');">
+                                    <button type="submit" style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; font-weight: 600;" title="Excluir Card">🗑️ Excluir</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <h3 id="formSistemasTitle" style="margin-top: 20px; margin-bottom: 15px; font-size: 1.2rem;">Cadastrar Novo Sistema</h3>
+            <form id="formSistemas" action="/sistemas/novo" method="POST" enctype="multipart/form-data" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <input type="text" id="sys_nome" name="nome" placeholder="Nome (Ex: VMware)" required style="padding: 12px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-family: inherit;">
+                <input type="text" id="sys_desc" name="descricao" placeholder="Descrição (Ex: Virtualização)" required style="padding: 12px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-family: inherit;">
+                <select id="sys_cat" name="categoria" required style="padding: 12px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-family: inherit;">
+                    <option value="interno">Interno</option>
+                    <option value="infra">Infraestrutura</option>
+                    <option value="monitoramento">Monitoramento</option>
+                    <option value="gestao">Gestão</option>
+                    <option value="operadoras">Operadoras</option>
+                    <option value="outros">Outros</option>
+                </select>
+                <input type="text" id="sys_url" name="url" placeholder="URL Destino (Ex: https://...)" required style="padding: 12px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-family: inherit;">
+                <input type="text" id="sys_check" name="check_url" placeholder="Check URL (Opcional, para bolinha de status)" style="padding: 12px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-family: inherit;">
+                
+                <div style="grid-column: 1 / -1; margin-top: 5px;">
+                    <label style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px; display: block;">Ícone do Sistema (Escolha da galeria, envie um arquivo ou digite o caminho)</label>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <input type="text" id="sys_icone" name="icone" placeholder="Caminho/URL do Ícone" style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-family: inherit;">
+                        
+                        <label style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 0.85rem; transition: background 0.2s;">
+                            <input type="file" name="icone_upload" id="sys_upload" accept="image/*" style="display: none;" onchange="document.getElementById('upload_label_text').innerText = this.files[0] ? this.files[0].name : '📁 Fazer Upload...'; document.getElementById('sys_icone').value = '';">
+                            <span id="upload_label_text">📁 Fazer Upload...</span>
+                        </label>
+                    </div>
+
+                    <div style="border: 1px solid var(--card-border); border-radius: 8px; padding: 10px; background: var(--bg-primary); display: flex; gap: 8px; overflow-y: auto; max-height: 140px; flex-wrap: wrap;">
+                        {% for icon in icones_disponiveis %}
+                        <div class="gallery-icon" onclick="document.getElementById('sys_icone').value = 'assets/{{ icon }}'; document.getElementById('sys_upload').value = ''; document.getElementById('upload_label_text').innerText = '📁 Fazer Upload...'; document.querySelectorAll('.gallery-icon').forEach(el => el.style.borderColor = 'transparent'); this.style.borderColor = 'var(--accent)';" style="width: 45px; height: 45px; border: 2px solid transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 5px; background: var(--card-bg); transition: transform 0.1s;">
+                            <img src="assets/{{ icon }}" style="max-width: 100%; max-height: 100%; object-fit: contain;" title="{{ icon }}">
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div style="grid-column: 1 / -1; margin-top: 5px;">
+                    <label style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px; display: block;">Opções de Submenu Avançado (Apenas JSON válido, deixe em branco para card normal)</label>
+                    <input type="text" id="sys_sub" name="opcoes_submenu" placeholder='Ex: [{"label":"Servidor 1", "url":"http..."}]' style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-family: inherit;">
+                </div>
+
+                <div style="grid-column: 1 / -1; display: flex; gap: 10px; margin-top: 10px;">
+                    <button type="submit" id="sys_btn" style="flex: 1; background: var(--accent); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; font-family: inherit; transition: background 0.2s;">Criar Novo Card</button>
+                    <button type="button" id="sys_cancel" onclick="cancelarEdicao()" style="display: none; background: #6b7280; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; font-family: inherit;">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function editarSistema(id, nome, desc, cat, url, icone, check, sub) {
+            document.getElementById('formSistemasTitle').innerText = 'Editar Sistema #' + id;
+            document.getElementById('formSistemas').action = '/sistemas/editar/' + id;
+            document.getElementById('sys_nome').value = nome || '';
+            document.getElementById('sys_desc').value = desc || '';
+            document.getElementById('sys_cat').value = cat || 'interno';
+            document.getElementById('sys_url').value = url || '';
+            document.getElementById('sys_icone').value = icone || '';
+            document.getElementById('sys_check').value = check || '';
+            document.getElementById('sys_sub').value = sub || '';
+            
+            document.getElementById('sys_btn').innerText = 'Salvar Alterações';
+            document.getElementById('sys_cancel').style.display = 'block';
+            
+            // Rola o modal para baixo para ver o formulário
+            document.querySelector('#modalSistemas .modal-content').scrollTop = document.querySelector('#modalSistemas .modal-content').scrollHeight;
+        }
+
+        function cancelarEdicao() {
+            document.getElementById('formSistemasTitle').innerText = 'Cadastrar Novo Sistema';
+            document.getElementById('formSistemas').action = '/sistemas/novo';
+            document.getElementById('formSistemas').reset();
+            
+            document.getElementById('upload_label_text').innerText = '📁 Fazer Upload...';
+            document.querySelectorAll('.gallery-icon').forEach(el => el.style.borderColor = 'transparent');
+            
+            document.getElementById('sys_btn').innerText = 'Criar Novo Card';
+            document.getElementById('sys_cancel').style.display = 'none';
+        }
+    </script>
+
+    <!-- Modal Gestão de Usuários -->
+    <div id="modalUsers" class="modal hidden">
+        <div class="modal-content" style="max-width: 600px; padding: 30px;">
+            <button class="modal-close" onclick="document.getElementById('modalUsers').classList.add('hidden')">×</button>
+            <h2 style="margin-bottom: 20px; font-size: 1.5rem;">👥 Gestão de Usuários TI</h2>
+            
+            <div style="max-height: 300px; overflow-y: auto; margin-bottom: 20px;">
+                <table style="width: 100%; text-align: left; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--card-border);">
+                            <th style="padding: 10px; font-weight: 600;">Usuário</th>
+                            <th style="padding: 10px; font-weight: 600;">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in usuarios %}
+                        <tr style="border-bottom: 1px solid var(--card-border);">
+                            <td style="padding: 10px; font-weight: 500;">
+                                {{ u.username }} 
+                                {% if u.username == session['username'] %}
+                                    <span style="font-size: 0.8rem; background: var(--accent); color: white; padding: 2px 6px; border-radius: 4px; margin-left: 5px;">Você</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 10px;">
+                                {% if u.username != 'admin' %}
+                                <form action="/usuarios/deletar/{{ u.id }}" method="POST" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja deletar este usuário?');">
+                                    <button type="submit" style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; font-weight: 600;" title="Excluir">🗑️</button>
+                                </form>
+                                {% else %}
+                                <span style="color: var(--text-secondary); font-size: 0.85rem; margin-right: 5px;">Admin Fixo</span>
+                                {% endif %}
+                                <form action="/usuarios/senha/{{ u.id }}" method="POST" style="display:inline-flex; gap: 5px; align-items: center; margin-left: 10px;">
+                                    <input type="password" name="new_password" placeholder="Nova Senha" required style="padding: 5px; border-radius: 5px; border: 1px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-size: 0.85rem; width: 120px; font-family: inherit;">
+                                    <button type="submit" style="background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; font-weight: 600;" title="Salvar Senha">Salvar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <h3 style="margin-top: 20px; margin-bottom: 15px; font-size: 1.2rem;">Cadastrar Novo</h3>
+            <form action="/usuarios/novo" method="POST" style="display: flex; gap: 10px;">
+                <input type="text" name="username" placeholder="Nome de Usuário" required style="flex:1; padding: 12px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-family: inherit;">
+                <input type="password" name="password" placeholder="Senha" required style="flex:1; padding: 12px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-family: inherit;">
+                <button type="submit" style="background: var(--accent); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; font-family: inherit; transition: background 0.2s;">Criar Usuário</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Botão Flutuante IA -->
+    <div class="floating-ai-btn" id="aiChatBtn" title="Falar com a IA">
+      🤖
+    </div>
+
+    <script src="index.js"></script>
+    <script src="index.js"></script>
+</body>
+</html>

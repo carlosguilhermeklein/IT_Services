@@ -1,0 +1,147 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard de Rede{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div class="page-title">
+    <h1>Dashboard de Rede</h1>
+    <p>Visão geral do gerenciamento de IPs e sub-redes</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline btn-icon" onclick="window.location.reload();">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+    </button>
+    <div class="badge-status">
+      Sistema Online
+    </div>
+  </div>
+</header>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-header">Sub-redes Ativas</div>
+    <div class="stat-value">{{ qtd_subredes }}</div>
+    <div class="stat-desc">
+      <span class="stat-trend"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> Configuradas</span>
+    </div>
+    <div class="stat-icon bg-blue-light">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M12 11l-5 6M12 11l5 6"/></svg>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">IPs Ocupados</div>
+    <div class="stat-value">{{ ips_ocupados }}</div>
+    <div class="stat-desc">
+      <span class="stat-trend"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> {{ perc_utilizacao }}% utilização</span>
+    </div>
+    <div class="stat-icon bg-green-light">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">IPs Livres</div>
+    <div class="stat-value">{{ ips_livres }}</div>
+    <div class="stat-desc">
+      <span class="stat-trend"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> Disponíveis</span>
+    </div>
+    <div class="stat-icon bg-orange-light">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">Grupos Ativos</div>
+    <div class="stat-value">{{ qtd_grupos }}</div>
+    <div class="stat-desc">
+      <span class="stat-trend"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> Organizados</span>
+    </div>
+    <div class="stat-icon bg-purple-light">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- Content Split -->
+<div class="dashboard-content">
+  
+  <!-- Subnets Overview -->
+  <div class="section-card">
+    <div class="section-title">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M12 11l-5 6M12 11l5 6"/></svg>
+      Visão Geral das Sub-redes
+    </div>
+    
+    <div class="subnet-list">
+      {% for sub in subredes_stats %}
+      <div class="subnet-item">
+        <div class="subnet-item-header">
+          <div class="subnet-info">
+            <h3>{{ sub.info.nome }}</h3>
+            <p>{{ sub.info.rede_cidr }}</p>
+          </div>
+          <div class="badge-outline">
+            {{ sub.info.status }}
+          </div>
+        </div>
+        <div class="progress-section">
+          <div class="progress-header">
+            <span>Utilização</span>
+            <span>{{ sub.ocupados }}/{{ sub.total }} IPs ({{ sub.perc }}%)</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width: {{ sub.perc }}%"></div>
+          </div>
+        </div>
+        <div class="subnet-tags">
+          <span class="tag tag-green">{{ sub.ocupados }} Ocupados</span>
+          <span class="tag tag-blue">{{ sub.livres }} Livres</span>
+          <span class="tag tag-yellow">{{ sub.reservados }} Reservados</span>
+        </div>
+      </div>
+      {% else %}
+      <div class="subnet-item" style="text-align: center; padding: 2rem;">
+        <p style="color: var(--text-secondary)">Nenhuma sub-rede cadastrada.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="section-card">
+    <div class="section-title">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Atividade Recente
+    </div>
+
+    <div class="activity-card">
+      <div class="activity-list">
+        {% for atv in atividades %}
+        <div class="activity-item">
+          <div class="activity-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="activity-info">
+            <h4>{{ atv.descricao }}</h4>
+            <p>{{ atv.endereco_ip or '' }}</p>
+            <div class="activity-time">{{ atv.data_hora }}</div>
+          </div>
+          {% if atv.tipo == 'Ocupado' %}
+            <div class="activity-status status-ocupado">Ocupado</div>
+          {% elif atv.tipo == 'Livre' %}
+            <div class="activity-status status-livre">Livre</div>
+          {% else %}
+            <div class="activity-status" style="border-color:var(--text-secondary)">{{ atv.tipo }}</div>
+          {% endif %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-secondary); font-size: 0.85rem;">Nenhuma atividade recente.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

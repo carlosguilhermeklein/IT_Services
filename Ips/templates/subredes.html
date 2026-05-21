@@ -1,0 +1,525 @@
+{% extends "layout.html" %}
+{% block title %}Gerenciamento de Sub-redes{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div class="page-title">
+    <h1>Gerenciamento de Sub-redes</h1>
+    <p>Configure e monitore suas sub-redes e endereços IP</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-primary" onclick="document.getElementById('modalNovaSubrede').classList.add('active')">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      Nova Sub-rede
+    </button>
+  </div>
+</header>
+
+<div class="subnet-manage-layout">
+  
+  <!-- Subnet List Sidebar -->
+  <div class="subnet-list-sidebar">
+    <div class="search-box" style="margin-bottom: 1rem;">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="subnet-search-input" placeholder="Buscar sub-redes..." onkeyup="filterSubnets()">
+    </div>
+
+    <div class="subnet-list" id="subnet-list-container">
+      {% for sub in subredes_stats %}
+      <div class="subnet-card-mini subnet-item-card {% if selected_subrede and selected_subrede.id == sub.info.id %}active{% endif %}" onclick="window.location.href='{{ url_for('subredes', id=sub.info.id) }}'">
+        <div class="subnet-info">
+          <div>
+            <h3 class="subnet-name">{{ sub.info.nome }}</h3>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.2rem;">{{ sub.info.rede_cidr }}</p>
+          </div>
+          <div class="subnet-actions" onclick="event.stopPropagation()">
+            <!-- Botão de Editar Sub-rede -->
+            <button class="btn-icon" style="color:inherit; padding:0; background:none; border:none; margin-right:4px;" 
+                onclick="openEditSubredeModal({{ sub.info.id }}, '{{ sub.info.nome }}', '{{ sub.info.rede_cidr }}', '{{ sub.info.descricao or '' }}', '{{ sub.info.ip_inicial_dhcp or '' }}', '{{ sub.info.ip_final_dhcp or '' }}', '{{ sub.info.localizacao or '' }}', '{{ sub.info.vlan_id or '' }}')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <form action="{{ url_for('deletar_subrede', id=sub.info.id) }}" method="POST" style="display:inline;">
+              <button type="submit" style="color:inherit; padding:0; background:none; border:none;" onclick="return confirm('Tem certeza que deseja deletar esta sub-rede? Todos os IPs serão apagados.')">
+                <svg class="delete" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="subnet-stats-mini">
+          <span class="stat-badge {% if sub.perc > 80 %}green{% else %}green{% endif %}">
+            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:2px; vertical-align:-1px;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span class="ocupados-count">{{ sub.ocupados }}</span>/<span class="total-count">{{ sub.total }}</span> IPs
+          </span>
+          <span class="stat-badge gray">{{ sub.perc }}%</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Detail View -->
+  {% if selected_subrede %}
+  
+  {% set count_ocupados = ips | selectattr('status', 'equalto', 'Ocupado') | list | length %}
+  {% set count_livres = ips | selectattr('status', 'equalto', 'Livre') | list | length %}
+  {% set count_reservados = ips | selectattr('status', 'equalto', 'Reservado') | list | length %}
+  {% set count_dhcp = ips | selectattr('status', 'equalto', 'DHCP') | list | length %}
+
+  <div class="subnet-detail">
+    <!-- Header: Título e Ações -->
+    <div class="subnet-detail-header">
+      <div class="subnet-detail-title">
+        <div class="subnet-detail-title-left">
+          <h2>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M12 11l-5 6M12 11l5 6"/></svg>
+            {{ selected_subrede.nome }}
+          </h2>
+          <p>{{ selected_subrede.rede_cidr }}</p>
+          {% if selected_subrede.ip_inicial_dhcp and selected_subrede.ip_final_dhcp %}
+             <span class="dhcp-range">Faixa DHCP: {{ selected_subrede.ip_inicial_dhcp }} - {{ selected_subrede.ip_final_dhcp }}</span>
+          {% else %}
+             <span class="dhcp-range" style="color:var(--text-secondary);">Faixa DHCP: Não configurada</span>
+          {% endif %}
+        </div>
+        <div class="subnet-detail-title-right">
+          <button class="btn btn-primary" onclick="alert('Funcionalidade de adicionar IP extra manualmente em breve!')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> Adicionar IP
+          </button>
+          <button class="btn btn-outline" style="color: var(--accent-purple); border-color: rgba(139, 92, 246, 0.3);">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Exportar CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Header: Stats -->
+      <div class="detail-stats-row">
+        <div class="detail-stat">
+          <div class="detail-stat-val val-red">{{ count_ocupados }}</div>
+          <div class="detail-stat-label">Ocupados</div>
+        </div>
+        <div class="detail-stat">
+          <div class="detail-stat-val val-green">{{ count_livres }}</div>
+          <div class="detail-stat-label">Livres</div>
+        </div>
+        <div class="detail-stat">
+          <div class="detail-stat-val val-yellow">{{ count_reservados }}</div>
+          <div class="detail-stat-label">Reservados</div>
+        </div>
+        <div class="detail-stat">
+          <div class="detail-stat-val val-purple">{{ count_dhcp }}</div>
+          <div class="detail-stat-label">DHCP</div>
+        </div>
+      </div>
+
+      <!-- Toolbar de Filtros -->
+      <div class="detail-toolbar">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="ip-search-input" placeholder="Buscar por IP ou dispositivo..." onkeyup="filterIPs()">
+        </div>
+        
+        <select id="ip-status-filter" class="filter-select" onchange="filterIPs()">
+          <option value="Todos">Todos os Status</option>
+          <option value="Ocupado">Ocupado</option>
+          <option value="Livre">Livre</option>
+          <option value="Reservado">Reservado</option>
+          <option value="DHCP">DHCP</option>
+        </select>
+        
+        <select id="ip-group-filter" class="filter-select" onchange="filterIPs()">
+          <option value="Todos">Todos os Grupos</option>
+          {% for g in grupos %}
+            <option value="{{ g.nome }}">{{ g.nome }}</option>
+          {% endfor %}
+        </select>
+
+        <div class="view-toggle">
+          <button class="view-toggle-btn active" id="btn-grid" onclick="setView('grid')">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          </button>
+          <button class="view-toggle-btn" id="btn-list" onclick="setView('list')">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- IPs Container -->
+    <div class="ip-view-container">
+      
+      <!-- GRID VIEW -->
+      <div id="grid-view" class="ip-grid">
+        {% for ip in ips %}
+          <div id="ip-{{ ip.id }}" class="ip-card ip-item-card card-{{ ip.status | lower }}" data-ip="{{ ip.endereco_ip }}" data-device="{{ (ip.dispositivo or '') | lower }}" data-status="{{ ip.status }}" data-group="{{ ip.grupo_nome or '' }}">
+            <div class="ip-card-header">
+              <span class="ip-card-ip">{{ ip.endereco_ip }}</span>
+              <span class="ip-card-action" onclick="openEditDeviceModal({{ ip.id }}, '{{ ip.endereco_ip }}', '{{ ip.dispositivo or '' }}', '{{ ip.status }}', '{{ ip.grupo_id or '' }}', '{{ ip.endereco_mac or '' }}', '{{ ip.observacoes or '' | replace('\n', '\\n') | replace('\r', '') }}')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </span>
+            </div>
+            <div class="ip-card-body">
+              {% if ip.dispositivo %}
+                <div class="ip-card-device">{{ ip.dispositivo }}</div>
+              {% else %}
+                <div class="ip-card-device" style="color: var(--text-secondary); font-style: italic;">Sem dispositivo</div>
+              {% endif %}
+            </div>
+            <div class="ip-card-footer">
+              <span class="status-pill pill-{{ ip.status | lower }}">{{ ip.status }}</span>
+              {% if ip.grupo_nome %}
+                <span class="group-badge-small">{{ ip.grupo_nome }}</span>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- LIST VIEW -->
+      <div id="list-view" style="display: none;">
+        <table class="ip-table">
+          <thead>
+            <tr>
+              <th>IP</th>
+              <th>Dispositivo</th>
+              <th>Status</th>
+              <th>MAC Address</th>
+              <th>Última Atividade</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ip in ips %}
+            <tr id="ip-{{ ip.id }}" class="ip-list-row" data-ip="{{ ip.endereco_ip }}" data-device="{{ (ip.dispositivo or '') | lower }}" data-status="{{ ip.status }}" data-group="{{ ip.grupo_nome or '' }}">
+              <td>
+                <span class="ip-address">
+                  <span class="dot-status dot-{{ ip.status | lower }}"></span>
+                  {{ ip.endereco_ip }}
+                </span>
+              </td>
+              <td>
+                <div class="device-info">
+                  <svg class="device-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  <div>
+                    <span class="device-name">{{ ip.dispositivo or '-' }}</span>
+                    {% if ip.grupo_nome %}
+                      <span class="device-group" style="color: {{ ip.grupo_cor }}">{{ ip.grupo_nome }}</span>
+                    {% else %}
+                      <span class="device-group">Sem Grupo</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="status-pill pill-{{ ip.status | lower }}">{{ ip.status }}</span>
+              </td>
+              <td style="color: var(--text-secondary); font-family: monospace;">{{ ip.endereco_mac or '-' }}</td>
+              <td style="color: var(--text-secondary); font-size: 0.8rem;">
+                {{ ip.data_atualizacao or '-' }}
+              </td>
+              <td>
+                <button class="btn btn-icon" style="color: var(--text-secondary);" onclick="openEditDeviceModal({{ ip.id }}, '{{ ip.endereco_ip }}', '{{ ip.dispositivo or '' }}', '{{ ip.status }}', '{{ ip.grupo_id or '' }}', '{{ ip.endereco_mac or '' }}', '{{ ip.observacoes or '' | replace('\n', '\\n') | replace('\r', '') }}')">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+  {% else %}
+  <div class="subnet-detail-empty">
+    <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="8" y="2" width="8" height="6" rx="1"/>
+      <path d="M12 8v4"/><path d="M4 12h16"/><rect x="2" y="16" width="6" height="6" rx="1"/>
+      <rect x="9" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/>
+      <path d="M5 12v4"/><path d="M12 12v4"/><path d="M19 12v4"/>
+    </svg>
+    <h3>Selecione uma Sub-rede</h3>
+    <p>Escolha uma sub-rede na lista ao lado para visualizar e gerenciar seus endereços IP</p>
+    {% if not subredes_stats %}
+    <button class="btn btn-primary" onclick="document.getElementById('modalNovaSubrede').classList.add('active')">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:-3px; margin-right:4px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      Criar Primeira Sub-rede
+    </button>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- Modal Nova Subrede -->
+<div class="modal-overlay" id="modalNovaSubrede">
+  <div class="modal-content" style="max-width: 600px;">
+    <div class="modal-header">
+      <h3>Criar Nova Sub-rede</h3>
+      <button class="modal-close" onclick="document.getElementById('modalNovaSubrede').classList.remove('active')">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <form action="{{ url_for('nova_subrede') }}" method="POST">
+      <div class="modal-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group" style="grid-column: 1 / span 2; margin-bottom: 0;">
+          <label class="form-label">Nome da Sub-rede *</label>
+          <input type="text" name="nome" class="form-control" placeholder="Ex: Wi-Fi Visitantes" required>
+        </div>
+        <div class="form-group" style="grid-column: 1 / span 2; margin-bottom: 0;">
+          <label class="form-label">Endereço de Rede (CIDR) *</label>
+          <input type="text" name="rede_cidr" class="form-control" placeholder="Ex: 192.168.1.0/24" required>
+        </div>
+        <div class="form-group" style="grid-column: 1 / span 2; margin-bottom: 0;">
+          <label class="form-label">Descrição</label>
+          <textarea name="descricao" class="form-control" rows="2" placeholder="Descrição da sub-rede..."></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">IP Inicial DHCP</label>
+          <input type="text" name="ip_inicial_dhcp" class="form-control" placeholder="Ex: 192.168.1.100">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">IP Final DHCP</label>
+          <input type="text" name="ip_final_dhcp" class="form-control" placeholder="Ex: 192.168.1.199">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Localização</label>
+          <input type="text" name="localizacao" class="form-control" placeholder="Ex: Escritório Principal">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">VLAN ID</label>
+          <input type="text" name="vlan_id" class="form-control" placeholder="Ex: 100">
+        </div>
+      </div>
+      <div class="modal-footer" style="grid-column: 1 / span 2;">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('modalNovaSubrede').classList.remove('active')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Criar Sub-rede</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Editar Subrede -->
+<div class="modal-overlay" id="modalEditarSubrede">
+  <div class="modal-content" style="max-width: 600px;">
+    <div class="modal-header">
+      <h3>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:-3px; margin-right:4px;"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M12 11l-5 6M12 11l5 6"/></svg> 
+        Editar Sub-rede
+      </h3>
+      <button class="modal-close" onclick="document.getElementById('modalEditarSubrede').classList.remove('active')">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <form id="form-editar-subrede" method="POST" action="">
+      <div class="modal-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Nome da Sub-rede *</label>
+          <input type="text" name="nome" id="edit-sub-nome" class="form-control" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">CIDR *</label>
+          <input type="text" name="rede_cidr" id="edit-sub-cidr" class="form-control" required>
+        </div>
+        <div class="form-group" style="grid-column: 1 / span 2; margin-bottom: 0;">
+          <label class="form-label">Descrição</label>
+          <textarea name="descricao" id="edit-sub-desc" class="form-control" rows="2" placeholder="Descrição da sub-rede..."></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">IP Inicial DHCP</label>
+          <input type="text" name="ip_inicial_dhcp" id="edit-sub-dhcp-ini" class="form-control" placeholder="172.20.0.2">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">IP Final DHCP</label>
+          <input type="text" name="ip_final_dhcp" id="edit-sub-dhcp-fim" class="form-control" placeholder="172.20.0.254">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Localização</label>
+          <input type="text" name="localizacao" id="edit-sub-loc" class="form-control" placeholder="Escritório Principal">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">VLAN ID</label>
+          <input type="text" name="vlan_id" id="edit-sub-vlan" class="form-control" placeholder="100">
+        </div>
+      </div>
+      <div class="modal-footer" style="grid-column: 1 / span 2;">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('modalEditarSubrede').classList.remove('active')">Cancelar</button>
+        <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:-3px; margin-right:4px;"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> 
+          Atualizar Sub-rede
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Editar Dispositivo -->
+<div class="modal-overlay" id="modalEditarIP">
+  <div class="modal-content" style="max-width: 500px;">
+    <div class="modal-header">
+      <h3>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:-3px; margin-right:4px;"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Editar Dispositivo
+      </h3>
+      <button class="modal-close" onclick="document.getElementById('modalEditarIP').classList.remove('active')">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <form id="form-editar-ip" method="POST" action="">
+      <input type="hidden" name="subrede_id" value="{{ selected_subrede.id if selected_subrede else '' }}">
+      <div class="modal-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        
+        <div class="form-group" style="grid-column: 1 / span 2; margin-bottom: 0;">
+          <label class="form-label">Endereço IP</label>
+          <input type="text" id="edit-ip-endereco" class="form-control" style="background-color: rgba(0,0,0,0.2); color: var(--text-secondary);" readonly>
+        </div>
+        
+        <div class="form-group" style="grid-column: 1 / span 2; margin-bottom: 0;">
+          <label class="form-label">Nome do Dispositivo</label>
+          <input type="text" name="dispositivo" id="edit-ip-dispositivo" class="form-control">
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Status</label>
+          <select name="status" id="edit-ip-status" class="form-control" required>
+            <option value="Livre">Livre</option>
+            <option value="Ocupado">Ocupado</option>
+            <option value="Reservado">Reservado</option>
+            <option value="DHCP">DHCP</option>
+          </select>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Grupo</label>
+          <select name="grupo_id" id="edit-ip-grupo" class="form-control">
+            <option value="">Sem Grupo</option>
+            {% for g in grupos %}
+              <option value="{{ g.id }}">{{ g.nome }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        
+        <div class="form-group" style="grid-column: 1 / span 2; margin-bottom: 0;">
+          <label class="form-label">Endereço MAC</label>
+          <input type="text" name="endereco_mac" id="edit-ip-mac" class="form-control" placeholder="AA:BB:CC:DD:EE:FF">
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / span 2; margin-bottom: 0;">
+          <label class="form-label">Observações</label>
+          <textarea name="observacoes" id="edit-ip-obs" class="form-control" rows="3"></textarea>
+        </div>
+
+      </div>
+      <div class="modal-footer" style="grid-column: 1 / span 2; justify-content: space-between;">
+        <button type="button" class="btn btn-outline" style="color:var(--accent-red); border-color:rgba(239, 68, 68, 0.3);" onclick="document.getElementById('modalEditarIP').classList.remove('active')">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:-3px; margin-right:4px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+          Deletar
+        </button>
+        <div style="display: flex; gap: 0.75rem;">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('modalEditarIP').classList.remove('active')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:-3px; margin-right:4px;"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> 
+            Salvar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // View Toggle Function
+  function setView(view) {
+    const gridBtn = document.getElementById('btn-grid');
+    const listBtn = document.getElementById('btn-list');
+    const gridView = document.getElementById('grid-view');
+    const listView = document.getElementById('list-view');
+
+    if (view === 'grid') {
+      gridBtn.classList.add('active');
+      listBtn.classList.remove('active');
+      gridView.style.display = 'grid';
+      listView.style.display = 'none';
+    } else {
+      listBtn.classList.add('active');
+      gridBtn.classList.remove('active');
+      listView.style.display = 'block';
+      gridView.style.display = 'none';
+    }
+  }
+
+  // Edit Device Modal Function
+  function openEditDeviceModal(id, ip, dispositivo, status, grupo_id, mac, obs) {
+    document.getElementById('edit-ip-endereco').value = ip;
+    document.getElementById('edit-ip-status').value = status;
+    document.getElementById('edit-ip-dispositivo').value = dispositivo;
+    document.getElementById('edit-ip-grupo').value = grupo_id;
+    document.getElementById('edit-ip-mac').value = mac;
+    document.getElementById('edit-ip-obs').value = obs;
+    
+    const form = document.getElementById('form-editar-ip');
+    form.action = `/ips/atualizar/${id}`;
+    
+    document.getElementById('modalEditarIP').classList.add('active');
+  }
+
+  // Edit Subnet Modal Function
+  function openEditSubredeModal(id, nome, cidr, desc, dhcp_ini, dhcp_fim, loc, vlan) {
+    document.getElementById('edit-sub-nome').value = nome;
+    document.getElementById('edit-sub-cidr').value = cidr;
+    document.getElementById('edit-sub-desc').value = desc;
+    document.getElementById('edit-sub-dhcp-ini').value = dhcp_ini;
+    document.getElementById('edit-sub-dhcp-fim').value = dhcp_fim;
+    document.getElementById('edit-sub-loc').value = loc;
+    document.getElementById('edit-sub-vlan').value = vlan;
+
+    const form = document.getElementById('form-editar-subrede');
+    form.action = `/subredes/editar/${id}`;
+    
+    document.getElementById('modalEditarSubrede').classList.add('active');
+  }
+
+  // IP Filtering Function
+  function filterIPs() {
+    const search = document.getElementById('ip-search-input').value.toLowerCase();
+    const statusFilter = document.getElementById('ip-status-filter').value;
+    const groupFilter = document.getElementById('ip-group-filter').value;
+
+    const cards = document.querySelectorAll('.ip-item-card');
+    const rows = document.querySelectorAll('.ip-list-row');
+
+    const checkMatch = (el) => {
+      const ip = el.getAttribute('data-ip') || '';
+      const device = el.getAttribute('data-device') || '';
+      const status = el.getAttribute('data-status') || '';
+      const group = el.getAttribute('data-group') || '';
+
+      const matchSearch = ip.includes(search) || device.includes(search);
+      const matchStatus = statusFilter === 'Todos' || status === statusFilter;
+      const matchGroup = groupFilter === 'Todos' || group === groupFilter;
+
+      return matchSearch && matchStatus && matchGroup;
+    };
+
+    cards.forEach(card => card.style.display = checkMatch(card) ? 'block' : 'none');
+    rows.forEach(row => row.style.display = checkMatch(row) ? 'table-row' : 'none');
+  }
+
+  // Subnet Sidebar Filtering
+  function filterSubnets() {
+    const search = document.getElementById('subnet-search-input').value.toLowerCase();
+    const subnets = document.querySelectorAll('.subnet-item-card');
+
+    subnets.forEach(sub => {
+      const name = sub.querySelector('.subnet-name').innerText.toLowerCase();
+      if (name.includes(search)) {
+        sub.style.display = 'block';
+      } else {
+        sub.style.display = 'none';
+      }
+    });
+  }
+</script>
+{% endblock %}

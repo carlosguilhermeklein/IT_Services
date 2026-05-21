@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% block title %}Gerenciar Grupos{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div class="page-title">
+    <h1>Gerenciar Grupos</h1>
+    <p>Organize seus IPs com grupos e cores</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-primary" onclick="document.getElementById('modalNovoGrupo').classList.add('active')">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      Novo Grupo
+    </button>
+  </div>
+</header>
+
+<div class="grupos-container">
+  <div class="grupos-header">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>
+    Grupos Cadastrados
+  </div>
+
+  <div class="grupos-grid">
+    {% for grupo in grupos %}
+    <div class="grupo-card">
+      <div class="grupo-header">
+        <div class="color-dot" style="background-color: {{ grupo.cor }}; color: {{ grupo.cor }};"></div>
+        <div class="grupo-title">{{ grupo.nome }}</div>
+      </div>
+      <div class="grupo-desc">{{ grupo.descricao or '' }}</div>
+      <div class="grupo-actions">
+        <!-- Optional: we can implement Edit in the future, for now just Delete -->
+        <form action="{{ url_for('deletar_grupo', id=grupo.id) }}" method="POST" style="margin:0;">
+          <button type="submit" class="btn-small btn-delete" onclick="return confirm('Tem certeza que deseja deletar o grupo {{ grupo.nome }}?')">Deletar</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <p style="color: var(--text-secondary); grid-column: 1 / -1; text-align: center; padding: 2rem;">Nenhum grupo cadastrado.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Modal Novo Grupo -->
+<div class="modal-overlay" id="modalNovoGrupo">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Criar Novo Grupo</h3>
+      <button class="modal-close" onclick="document.getElementById('modalNovoGrupo').classList.remove('active')">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <form action="{{ url_for('novo_grupo') }}" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nome do Grupo</label>
+          <input type="text" name="nome" class="form-control" placeholder="Ex: Impressoras" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cor de Identificação</label>
+          <input type="color" name="cor" class="form-control" style="height: 50px; padding: 0.2rem;" value="#3b82f6" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descrição (Opcional)</label>
+          <input type="text" name="descricao" class="form-control" placeholder="Breve descrição do uso">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('modalNovoGrupo').classList.remove('active')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Grupo</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

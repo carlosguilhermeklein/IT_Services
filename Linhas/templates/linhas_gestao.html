@@ -1,0 +1,230 @@
+{% extends "layout_linhas.html" %}
+
+{% block extra_head %}
+<style>
+  .table-container {
+    background-color: var(--bg-card);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .table-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .controls-left {
+    display: flex;
+    gap: 1rem;
+    flex: 1;
+  }
+  .controls-right {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .search-input {
+    width: 300px;
+    padding: 0.6rem 1rem 0.6rem 2.5rem;
+    background: rgba(15,23,42,0.5);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 0.8rem center;
+  }
+  .filter-select {
+    padding: 0.6rem 2rem 0.6rem 1rem;
+    background-color: rgba(15,23,42,0.5);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+  }
+  
+  .linhas-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .linhas-table th {
+    text-align: left;
+    padding: 1rem 1.5rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+    background-color: rgba(15,23,42,0.3);
+  }
+  .linhas-table td {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.9rem;
+    vertical-align: middle;
+  }
+  .linhas-table tr:hover { background-color: rgba(255,255,255,0.02); }
+  
+  .badge {
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .badge-ativo { background: rgba(16,185,129,0.15); color: #10b981; border-color: rgba(16,185,129,0.3); }
+  .badge-inativo { background: rgba(239,68,68,0.15); color: #ef4444; border-color: rgba(239,68,68,0.3); }
+  
+  .action-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0.25rem;
+    transition: color 0.2s;
+  }
+  .action-btn:hover { color: var(--text-primary); }
+  .action-btn.delete:hover { color: var(--accent-red); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">
+    <h1>Linhas Móveis</h1>
+    <p>Gerencie todas as linhas telefônicas da empresa</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-primary" onclick="document.getElementById('modalNovaLinha').classList.add('active')">
+      + Nova Linha
+    </button>
+  </div>
+</div>
+
+<div class="table-container">
+  <div class="table-controls">
+    <div class="controls-left">
+      <input type="text" id="searchLinha" class="search-input" placeholder="Buscar por número, responsável...">
+      <select class="filter-select" id="filterStatus">
+        <option value="Todos">Status: Todos</option>
+        <option value="Ativo">Ativo</option>
+        <option value="Inativo">Inativo</option>
+      </select>
+    </div>
+    <div class="controls-right">
+      <span style="color: var(--text-secondary); font-size: 0.85rem; padding: 0.6rem 1rem;">{{ linhas|length }} linhas</span>
+    </div>
+  </div>
+
+  <div style="overflow-x: auto;">
+    <table class="linhas-table" id="tabelaLinhas">
+      <thead>
+        <tr>
+          <th>Número</th>
+          <th>Valor Mensal</th>
+          <th>Responsável</th>
+          <th>Centro de Custo</th>
+          <th>Status</th>
+          <th>Operadora</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for linha in linhas %}
+        <tr class="linha-row">
+          <td style="font-weight: 600; font-family: monospace;">{{ linha.numero }}</td>
+          <td>R$ {{ "%.2f"|format(linha.valor_mensal) }}</td>
+          <td>{{ linha.responsavel }}</td>
+          <td style="font-size: 0.85rem; color: var(--text-secondary);">{{ linha.centro_custo }}</td>
+          <td>
+            <span class="badge {% if linha.status == 'Ativo' %}badge-ativo{% else %}badge-inativo{% endif %}">
+              {{ linha.status }}
+            </span>
+          </td>
+          <td style="color: var(--text-secondary);">{{ linha.operadora }}</td>
+          <td>
+            <div style="display: flex; gap: 0.5rem;">
+              <form action="/linhas/deletar/{{ linha.id }}" method="POST" onsubmit="return confirm('Tem certeza que deseja deletar esta linha?');" style="margin: 0;">
+                <button type="submit" class="action-btn delete" title="Excluir">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Nova Linha -->
+<div id="modalNovaLinha" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Cadastrar Nova Linha</h3>
+      <button class="modal-close" onclick="document.getElementById('modalNovaLinha').classList.remove('active')">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form action="/linhas/nova" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Número</label>
+          <input type="text" name="numero" class="form-control" required placeholder="Ex: 51999999999">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valor Mensal (R$)</label>
+          <input type="number" step="0.01" name="valor_mensal" class="form-control" required placeholder="39.99">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Responsável</label>
+          <input type="text" name="responsavel" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Centro de Custo</label>
+          <input type="text" name="centro_custo" class="form-control" required placeholder="Ex: 1700 - TI">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Operadora</label>
+          <select name="operadora" class="form-control" required>
+            <option value="Tim">Tim</option>
+            <option value="Claro">Claro</option>
+            <option value="Vivo">Vivo</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('modalNovaLinha').classList.remove('active')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Linha</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.getElementById('searchLinha').addEventListener('input', function(e) {
+    const term = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('.linha-row');
+    rows.forEach(row => {
+      const text = row.innerText.toLowerCase();
+      row.style.display = text.includes(term) ? '' : 'none';
+    });
+  });
+  
+  document.getElementById('filterStatus').addEventListener('change', function(e) {
+    const status = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('.linha-row');
+    rows.forEach(row => {
+      if (status === 'todos') {
+        row.style.display = '';
+        return;
+      }
+      const rowStatus = row.querySelector('.badge').innerText.trim().toLowerCase();
+      row.style.display = (rowStatus === status) ? '' : 'none';
+    });
+  });
+</script>
+{% endblock %}

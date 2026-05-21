@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentes de IA — IT Services Portal</title>
+  <link rel="stylesheet" href="/index.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/computer.png">
+</head>
+<body>
+  <div class="container">
+    <div id="scanline" class="scanline hidden"></div>
+
+    <header>
+      <div class="header-titles">
+        <h1 style="display: flex; align-items: center; gap: 12px; margin: 0;">
+          <a href="/" style="text-decoration: none; display: flex; align-items: center; flex-shrink: 0;">
+            <div class="back-btn">
+              <img src="assets/IA/arrow.png" width="26" height="26" style="filter: invert(var(--invert-icon, 0));">
+            </div>
+          </a>
+          <span id="hacker-toggle" title="Easter Egg" style="cursor: pointer; -webkit-text-fill-color: initial; font-size: 1.4rem;">💻</span>
+          Agentes de IA
+        </h1>
+      </div>
+
+      <div class="clock-widget" id="clockWidget" style="font-size: 1.2rem; font-weight: 600; text-align: center; flex: 1;">Bom dia! 00:00</div>
+      <div id="weatherWidget" style="font-size: 1rem; font-weight: 600; text-align: center; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; padding: 0 20px; white-space: nowrap;">🌡️ --°C</div>
+
+      <div class="header-controls">
+        <label class="switch">
+          <input type="checkbox" id="theme-toggle">
+          <span class="slider">
+            <img id="sun-icon" class="theme-icon" src="https://cdn-icons-png.flaticon.com/512/439/439842.png" alt="Sun Icon">
+            <img id="moon-icon" class="theme-icon" src="https://cdn-icons-png.flaticon.com/512/667/667421.png" alt="Moon Icon">
+          </span>
+        </label>
+      </div>
+    </header>
+
+    <!-- Ticker de Notícias -->
+    <div class="news-ticker-container">
+      <div class="news-ticker-content" id="newsTicker">
+        <span><span class="news-dot"></span>Carregando as últimas notícias de Cibersegurança...</span>
+      </div>
+    </div>
+
+    <main>
+
+      <!-- IA Corporativa em Destaque -->
+      <div class="ia-featured-card">
+        <div class="ia-featured-glow"></div>
+        <div class="ia-featured-content">
+          <div class="ia-featured-icon">🤖</div>
+          <div class="ia-featured-text">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <h2 style="margin:0; font-size:1.6rem;">IA Gota Limpa</h2>
+              <span class="ia-badge corporativo">⭐ Corporativo</span>
+              <span class="ia-badge recomendado">Recomendado</span>
+            </div>
+            <p style="margin: 8px 0 0; opacity:0.8; font-size:0.95rem;">Assistente de IA oficial da empresa. Use para tirar dúvidas, redigir textos, analisar documentos e automatizar tarefas do dia a dia.</p>
+          </div>
+          <button class="ia-featured-btn" onclick="window.open('http://ia.gotalimpa.com.br','IAGota','width=480,height=720,top=100,left=200,toolbar=no,menubar=no')">
+            Abrir IA Gota Limpa →
+          </button>
+        </div>
+      </div>
+
+      <!-- IA da Semana -->
+      <div class="ia-week-widget">
+        <div class="ia-week-label">🏆 IA DA SEMANA</div>
+        <!-- EDITE AQUI: troque o nome, descrição e URL da ferramenta em destaque -->
+        <div class="ia-week-content" id="iaWeekContent">
+          <strong id="iaWeekName">Perplexity AI</strong>
+          <span id="iaWeekDesc"> — Pesquise qualquer assunto técnico e receba respostas com fontes verificadas. Ideal para pesquisar erros, vulnerabilidades e documentações.</span>
+          <a id="iaWeekLink" href="https://www.perplexity.ai/" target="_blank" rel="noopener">Abrir →</a>
+        </div>
+      </div>
+
+      <!-- Busca -->
+      <div class="ia-search-container">
+        <input type="search" id="iaSearchInput" class="ia-search" placeholder="🔍 Buscar ferramenta de IA..." autocomplete="off">
+      </div>
+
+      <!-- SEÇÃO: Geração de Textos -->
+      <h2 class="section-title ia-section-title">✍️ Geração de Textos</h2>
+      <div class="services-grid ia-grid">
+        <a href="https://chatgpt.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="chatgpt openai">
+          <div class="card-content">
+            <img src="assets/IA/chatgpt.svg" alt="ChatGPT" class="service-logo">
+            <span class="service-name">ChatGPT</span>
+            <span class="service-desc">OpenAI</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span><span class="ia-badge pago">Plus</span></div>
+          </div>
+        </a>
+        <a href="https://gemini.google.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="gemini google">
+          <div class="card-content">
+            <img src="assets/IA/gemini-icon-logo.svg" alt="Gemini" class="service-logo">
+            <span class="service-name">Gemini</span>
+            <span class="service-desc">Google</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+        <a href="https://claude.ai/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="claude anthropic">
+          <div class="card-content">
+            <img src="assets/IA/claude-logo.svg" alt="Claude" class="service-logo">
+            <span class="service-name">Claude IA</span>
+            <span class="service-desc">Anthropic</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span><span class="ia-badge pago">Pro</span></div>
+          </div>
+        </a>
+        <a href="https://chat.deepseek.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="deepseek código">
+          <div class="card-content">
+            <img src="assets/IA/deepseek.svg" alt="Deepseek" class="service-logo">
+            <span class="service-name">Deepseek</span>
+            <span class="service-desc">Pesquisa/Código</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+        <a href="https://manus.im/app" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="manus assistente">
+          <div class="card-content">
+            <img src="assets/IA/manus.png" alt="Manus" class="service-logo">
+            <span class="service-name">Manus IA</span>
+            <span class="service-desc">Assistente</span>
+            <div class="ia-badges"><span class="ia-badge pago">Pago</span></div>
+          </div>
+        </a>
+        <a href="https://www.blackbox.ai/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="blackbox código programação">
+          <div class="card-content">
+            <img src="assets/IA/blackbox.jpg" alt="Blackbox" class="service-logo">
+            <span class="service-name">Blackbox</span>
+            <span class="service-desc">Assistente de Código</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+        <a href="https://www.perplexity.ai/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="perplexity busca pesquisa">
+          <div class="card-content">
+            <img src="assets/IA/perplexity.png" alt="Perplexity" class="service-logo">
+            <span class="service-name">Perplexity</span>
+            <span class="service-desc">Busca com IA</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span><span class="ia-badge recomendado">⭐</span></div>
+          </div>
+        </a>
+      </div>
+
+      <!-- SEÇÃO: Criação de Apps -->
+      <h2 class="section-title ia-section-title" style="margin-top:40px;">🛠️ Criação de Apps</h2>
+      <div class="services-grid ia-grid">
+        <a href="https://app.base44.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="base44 no-code app">
+          <div class="card-content">
+            <img src="assets/IA/base44.png" alt="Base44" class="service-logo">
+            <span class="service-name">Base44</span>
+            <span class="service-desc">No-Code</span>
+            <div class="ia-badges"><span class="ia-badge pago">Pago</span></div>
+          </div>
+        </a>
+        <a href="https://bolt.new/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="bolt ide web código">
+          <div class="card-content">
+            <img src="assets/IA/bolt.jpg" alt="Bolt" class="service-logo">
+            <span class="service-name">Bolt.new</span>
+            <span class="service-desc">Web IDE IA</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+        <a href="https://lovable.dev/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="lovable ui interface">
+          <div class="card-content">
+            <img src="assets/IA/lovable.png" alt="Lovable" class="service-logo">
+            <span class="service-name">Lovable</span>
+            <span class="service-desc">Geração de UI</span>
+            <div class="ia-badges"><span class="ia-badge pago">Pago</span></div>
+          </div>
+        </a>
+        <a href="https://replit.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="replit editor cloud código">
+          <div class="card-content">
+            <img src="assets/IA/Replit.png" alt="Replit" class="service-logo">
+            <span class="service-name">Replit</span>
+            <span class="service-desc">Editor Cloud</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span><span class="ia-badge pago">Pro</span></div>
+          </div>
+        </a>
+        <a href="https://v0.app/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="v0 vercel ui componente">
+          <div class="card-content">
+            <img src="assets/IA/v0.png" alt="V0" class="service-logo">
+            <span class="service-name">V0</span>
+            <span class="service-desc">Vercel UI</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+        <a href="https://meku.dev/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="meku criação web">
+          <div class="card-content">
+            <img src="assets/IA/meku.png" alt="Meku" class="service-logo">
+            <span class="service-name">Meku</span>
+            <span class="service-desc">Criação Web</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+      </div>
+
+      <!-- SEÇÃO: Geração de Imagens -->
+      <h2 class="section-title ia-section-title" style="margin-top:40px;">🎨 Geração de Imagens</h2>
+      <div class="services-grid ia-grid">
+        <a href="https://www.midjourney.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="midjourney imagem arte">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=midjourney.com&sz=64" alt="Midjourney" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Midjourney</span>
+            <span class="service-desc">Arte com IA</span>
+            <div class="ia-badges"><span class="ia-badge pago">Pago</span><span class="ia-badge recomendado">⭐ Top</span></div>
+          </div>
+        </a>
+        <a href="https://ideogram.ai/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="ideogram imagem texto">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=ideogram.ai&sz=64" alt="Ideogram" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Ideogram</span>
+            <span class="service-desc">Imagens + Texto</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+        <a href="https://firefly.adobe.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="adobe firefly imagem design">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=firefly.adobe.com&sz=64" alt="Adobe Firefly" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Adobe Firefly</span>
+            <span class="service-desc">Design com IA</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span><span class="ia-badge pago">Pro</span></div>
+          </div>
+        </a>
+        <a href="https://leonardo.ai/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="leonardo imagem geração">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=leonardo.ai&sz=64" alt="Leonardo AI" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Leonardo AI</span>
+            <span class="service-desc">Geração de Imagens</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+      </div>
+
+      <!-- SEÇÃO: Áudio e Vídeo -->
+      <h2 class="section-title ia-section-title" style="margin-top:40px;">🎵 Áudio e Vídeo</h2>
+      <div class="services-grid ia-grid">
+        <a href="https://suno.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="suno música audio geração">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=suno.com&sz=64" alt="Suno" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Suno</span>
+            <span class="service-desc">Geração de Música</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span><span class="ia-badge pago">Pro</span></div>
+          </div>
+        </a>
+        <a href="https://runwayml.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="runway vídeo geração video">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=runwayml.com&sz=64" alt="Runway" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Runway</span>
+            <span class="service-desc">Geração de Vídeo</span>
+            <div class="ia-badges"><span class="ia-badge pago">Pago</span><span class="ia-badge recomendado">⭐ Top</span></div>
+          </div>
+        </a>
+        <a href="https://www.heygen.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="heygen avatar vídeo apresentação">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=heygen.com&sz=64" alt="HeyGen" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">HeyGen</span>
+            <span class="service-desc">Avatar com IA</span>
+            <div class="ia-badges"><span class="ia-badge pago">Pago</span></div>
+          </div>
+        </a>
+        <a href="https://udio.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="udio música audio">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=udio.com&sz=64" alt="Udio" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Udio</span>
+            <span class="service-desc">Música com IA</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+      </div>
+
+      <!-- SEÇÃO: Pesquisa e Dados -->
+      <h2 class="section-title ia-section-title" style="margin-top:40px;">🔍 Pesquisa e Dados</h2>
+      <div class="services-grid ia-grid">
+        <a href="https://notebooklm.google.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="notebooklm google documento análise pdf">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=notebooklm.google.com&sz=64" alt="NotebookLM" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">NotebookLM</span>
+            <span class="service-desc">Análise de Documentos</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span><span class="ia-badge recomendado">⭐ Top</span></div>
+          </div>
+        </a>
+        <a href="https://consensus.app/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="consensus pesquisa científica artigo">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=consensus.app&sz=64" alt="Consensus" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Consensus</span>
+            <span class="service-desc">Pesquisa Científica</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span><span class="ia-badge pago">Pro</span></div>
+          </div>
+        </a>
+        <a href="https://www.wolframalpha.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="wolfram alpha cálculo matemática dados">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=wolframalpha.com&sz=64" alt="Wolfram Alpha" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Wolfram Alpha</span>
+            <span class="service-desc">Cálculos e Dados</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+        <a href="https://elicit.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="elicit pesquisa análise relatório">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=elicit.com&sz=64" alt="Elicit" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Elicit</span>
+            <span class="service-desc">Análise de Artigos</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+      </div>
+
+      <!-- SEÇÃO: Análise Visual com IA -->
+      <h2 class="section-title ia-section-title" style="margin-top:40px;">&#x1F50E; Análise Visual com IA</h2>
+      <div class="services-grid ia-grid">
+        <a href="https://copilot.microsoft.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="copilot microsoft imagem visao analise gpt">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=copilot.microsoft.com&sz=64" alt="Copilot" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Microsoft Copilot</span>
+            <span class="service-desc">Visão GPT-4o</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span><span class="ia-badge recomendado">⭐ Top</span></div>
+          </div>
+        </a>
+        <a href="https://grok.x.ai/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="grok xai imagem visao analise diferenca">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=grok.x.ai&sz=64" alt="Grok" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Grok</span>
+            <span class="service-desc">xAI Vision</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+        <a href="https://www.meta.ai/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="meta ai imagem analise visual facebook">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=meta.ai&sz=64" alt="Meta AI" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Meta AI</span>
+            <span class="service-desc">Análise Visual</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+        <a href="https://lens.google.com/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="google lens imagem identificar objeto visual">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=lens.google.com&sz=64" alt="Google Lens" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">Google Lens</span>
+            <span class="service-desc">Identificação Visual</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span><span class="ia-badge recomendado">⭐</span></div>
+          </div>
+        </a>
+        <a href="https://www.diffchecker.com/image-diff/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="diffchecker diferenca comparar imagem pixel">
+          <div class="card-content">
+            <img src="https://www.google.com/s2/favicons?domain=diffchecker.com&sz=64" alt="DiffChecker" class="service-logo" style="border-radius:12px;">
+            <span class="service-name">DiffChecker</span>
+            <span class="service-desc">Comparar Imagens</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span><span class="ia-badge recomendado">🎯 Diferenças</span></div>
+          </div>
+        </a>
+        <a href="https://claude.ai/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="claude anthropic imagem analise visao documento">
+          <div class="card-content">
+            <img src="assets/IA/claude-logo.svg" alt="Claude Vision" class="service-logo">
+            <span class="service-name">Claude Vision</span>
+            <span class="service-desc">Analisa docs e imagens</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span><span class="ia-badge recomendado">⭐ Top</span></div>
+          </div>
+        </a>
+      </div>
+
+      <!-- SEÇÃO: DeepWeb das IA -->
+      <h2 class="section-title ia-section-title" style="margin-top:40px;">🌐 DeepWeb das IA</h2>
+      <div class="services-grid ia-grid">
+        <a href="https://chatgate.ai/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="chatgate multi ia acesso">
+          <div class="card-content">
+            <img src="assets/IA/chatgate.png" alt="Chatgate" class="service-logo">
+            <span class="service-name">Chatgate</span>
+            <span class="service-desc">Acesso Multi-IA</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+        <a href="https://skynetchat.net/" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="skynet modelos alternativos">
+          <div class="card-content">
+            <img src="assets/IA/skynet.png" alt="Skynet" class="service-logo">
+            <span class="service-name">Skynet</span>
+            <span class="service-desc">Modelos Alternativos</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+        <a href="https://venice.ai/chat" target="_blank" rel="noopener" class="service-card ia-card stagger-load" data-name="venice privacidade anônimo">
+          <div class="card-content">
+            <img src="assets/IA/venice.png" alt="Venice" class="service-logo">
+            <span class="service-name">Venice</span>
+            <span class="service-desc">Privacidade</span>
+            <div class="ia-badges"><span class="ia-badge gratuito">Gratuito</span></div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Mensagem sem resultados -->
+      <div id="iaNoResults" style="display:none; text-align:center; padding:60px 20px; opacity:0.5;">
+        <div style="font-size:3rem;">🤖</div>
+        <p style="font-size:1.1rem;">Nenhuma ferramenta encontrada para "<span id="iaSearchTerm"></span>"</p>
+      </div>
+
+    </main>
+
+    <footer>
+      <p>IT Services Portal &copy; <span id="current-year"></span></p>
+    </footer>
+  </div>
+
+  <!-- Botão Flutuante IA -->
+  <div class="floating-ai-btn" id="aiChatBtn" title="Falar com a IA">
+    🤖
+  </div>
+
+  <script src="/index.js"></script>
+  <script>
+    // Busca entre as ferramentas de IA
+    const iaSearch = document.getElementById('iaSearchInput');
+    const iaCards = document.querySelectorAll('.ia-card');
+    const iaNoResults = document.getElementById('iaNoResults');
+    const iaSections = document.querySelectorAll('.ia-section-title');
+
+    iaSearch.addEventListener('input', () => {
+      const term = iaSearch.value.toLowerCase().trim();
+      document.getElementById('iaSearchTerm').textContent = term;
+      let visible = 0;
+
+      iaCards.forEach(card => {
+        const name = (card.getAttribute('data-name') || '') + card.textContent.toLowerCase();
+        if (!term || name.includes(term)) {
+          card.style.display = '';
+          visible++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      // Oculta títulos de seção que não têm cards visíveis
+      iaSections.forEach(title => {
+        const grid = title.nextElementSibling;
+        if (!grid) return;
+        const hasVisible = [...grid.querySelectorAll('.ia-card')].some(c => c.style.display !== 'none');
+        title.style.display = hasVisible || !term ? '' : 'none';
+        grid.style.display = hasVisible || !term ? '' : 'none';
+      });
+
+      iaNoResults.style.display = visible === 0 && term ? 'block' : 'none';
+    });
+  </script>
+</body>
+</html>

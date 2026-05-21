@@ -1,0 +1,214 @@
+{% extends "layout_linhas.html" %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .chart-card {
+    background-color: var(--bg-card);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .chart-card h3 {
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.5rem;
+  }
+  .full-width {
+    grid-column: span 2;
+  }
+  
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+  }
+  .summary-table th, .summary-table td {
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .summary-table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  
+  @media (max-width: 1024px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .full-width { grid-column: span 1; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">
+    <h1>Dashboard de Linhas Móveis</h1>
+    <p>Visão geral completa do seu parque de linhas móveis</p>
+  </div>
+</div>
+
+<div class="subnet-detail" style="margin-bottom: 1.5rem;">
+  <div class="detail-stats-row" style="margin-bottom: 0;">
+    <div class="detail-stat">
+      <div class="detail-stat-val val-blue">{{ total_linhas }}</div>
+      <div class="detail-stat-label">Total de Linhas</div>
+    </div>
+    <div class="detail-stat">
+      <div class="detail-stat-val val-green">{{ linhas_ativas }}</div>
+      <div class="detail-stat-label">Linhas Ativas</div>
+    </div>
+    <div class="detail-stat">
+      <div class="detail-stat-val val-purple">R$ {{ "%.2f"|format(gasto_total) }}</div>
+      <div class="detail-stat-label">Gasto Total Mensal</div>
+    </div>
+    <div class="detail-stat">
+      <div class="detail-stat-val val-yellow">{{ centros_qtd }}</div>
+      <div class="detail-stat-label">Centros de Custo</div>
+    </div>
+    <div class="detail-stat">
+      <div class="detail-stat-val val-red">{% if maior_centro %}R$ {{ "%.2f"|format(maior_centro.total) }}{% else %}R$ 0.00{% endif %}</div>
+      <div class="detail-stat-label">{% if maior_centro %}{{ maior_centro.centro_custo }}{% else %}Maior Centro{% endif %}</div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <!-- Gráfico de Operadoras -->
+  <div class="chart-card">
+    <h3>Gastos por Operadora</h3>
+    <canvas id="chartOperadoras"></canvas>
+  </div>
+  
+  <!-- Gráfico de Status -->
+  <div class="chart-card">
+    <h3>Distribuição por Status</h3>
+    <canvas id="chartStatus"></canvas>
+  </div>
+  
+  <!-- Gráfico Top Centros de Custo -->
+  <div class="chart-card full-width">
+    <h3>Top Custos por Centro de Custo</h3>
+    <canvas id="chartTopCentros" height="80"></canvas>
+  </div>
+  
+  <!-- Tabela Resumo -->
+  <div class="chart-card full-width">
+    <h3>Resumo por Centro de Custo</h3>
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Centro de Custo</th>
+          <th>Qtd Linhas</th>
+          <th>Valor Total</th>
+          <th>% do Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cc in custo_por_centro %}
+        <tr>
+          <td>{{ cc.centro_custo }}</td>
+          <td>{{ cc.qtd }}</td>
+          <td style="font-weight: 600;">R$ {{ "%.2f"|format(cc.total) }}</td>
+          <td>
+            {% if gasto_total > 0 %}
+              {{ "%.1f"|format((cc.total / gasto_total) * 100) }}%
+            {% else %}
+              0%
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // Setup dos gráficos
+  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  
+  // Dados injetados pelo Flask
+  const operadorasData = {{ operadora_dist|tojson }};
+  const statusData = {{ status_dist|tojson }};
+  const centrosData = {{ custo_por_centro|tojson }};
+  
+  // Cores padronizadas
+  const colors = {
+    Claro: '#ef4444',
+    Tim: '#3b82f6',
+    Vivo: '#8b5cf6',
+    Ativo: '#10b981',
+    Inativo: '#64748b',
+    primary: '#10b981'
+  };
+
+  // 1. Gráfico Operadoras (Barra)
+  new Chart(document.getElementById('chartOperadoras'), {
+    type: 'bar',
+    data: {
+      labels: operadorasData.map(d => d.operadora),
+      datasets: [{
+        label: 'Gasto R$',
+        data: operadorasData.map(d => d.total),
+        backgroundColor: operadorasData.map(d => colors[d.operadora] || colors.Tim),
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { grid: { display: false } } }
+    }
+  });
+
+  // 2. Gráfico Status (Donut)
+  new Chart(document.getElementById('chartStatus'), {
+    type: 'doughnut',
+    data: {
+      labels: statusData.map(d => d.status),
+      datasets: [{
+        data: statusData.map(d => d.qtd),
+        backgroundColor: statusData.map(d => colors[d.status] || colors.primary),
+        borderWidth: 0,
+        cutout: '70%'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+
+  // 3. Gráfico Top Centros (Barra Horizontal ou Vertical longo)
+  new Chart(document.getElementById('chartTopCentros'), {
+    type: 'bar',
+    data: {
+      labels: centrosData.slice(0,10).map(d => d.centro_custo.split(' - ')[1] || d.centro_custo),
+      datasets: [{
+        label: 'Gasto R$',
+        data: centrosData.slice(0,10).map(d => d.total),
+        backgroundColor: '#10b981',
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { grid: { display: false } } }
+    }
+  });
+</script>
+{% endblock %}

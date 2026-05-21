@@ -1,0 +1,196 @@
+{% extends "layout_hub_services.html" %}
+{% block title %}Dashboard de Monitoramento{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div class="page-title">
+    <h1>Painel de Status (Uptime)</h1>
+    <p>Monitoramento contínuo de servidores e serviços essenciais</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline" onclick="checkAllServices()" id="btn-refresh-all">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Atualizar Tudo
+    </button>
+    <button class="btn btn-primary" onclick="document.getElementById('modalNovoServico').classList.add('active')">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      Adicionar Serviço
+    </button>
+  </div>
+</header>
+
+<!-- Área do Grid -->
+<div class="services-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 20px;">
+  
+  {% for s in servicos %}
+  <div class="service-mon-card card card-hover" data-id="{{ s.id }}" style="padding: 1.5rem; border-left: 4px solid #6b7280; transition: border-color 0.3s;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+      <div>
+        <h3 style="margin: 0; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+          <span class="status-indicator" style="width: 12px; height: 12px; border-radius: 50%; background: #6b7280; display: inline-block;"></span>
+          {{ s.nome }}
+        </h3>
+        <span style="font-size: 0.85rem; color: var(--text-secondary); margin-left: 20px;">
+          {% if s.tipo == 'ping' %}
+            Ping: {{ s.endereco }}
+          {% else %}
+            Porta: {{ s.endereco }}:{{ s.porta }}
+          {% endif %}
+        </span>
+      </div>
+      <form action="{{ url_for('monitoramento.deletar_servico', id=s.id) }}" method="POST" style="margin:0;">
+        <button type="submit" class="btn-icon" style="color: var(--text-secondary); background: none; border: none;" onclick="return confirm('Tem certeza que deseja remover este monitoramento?');" title="Remover">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        </button>
+      </form>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+      <div>
+        <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">Status Atual</div>
+        <div class="status-text" style="font-weight: 700; font-size: 1.2rem; color: #6b7280;">Aguardando...</div>
+      </div>
+      <div style="text-align: right;">
+        <div style="font-size: 0.7rem; color: var(--text-secondary);">Última verificação:</div>
+        <div class="last-check-text" style="font-size: 0.8rem; font-family: monospace;">{{ s.ultima_verificacao or 'Nunca' }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  {% if not servicos %}
+  <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 2rem; background: var(--bg-primary); border-radius: 12px; border: 1px dashed var(--card-border);">
+    <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" style="margin-bottom: 1rem;"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+    <h3 style="margin-bottom: 0.5rem; color: var(--text-primary);">Nenhum serviço monitorado</h3>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Adicione seu primeiro servidor, IP ou site para começar a monitorar o uptime.</p>
+    <button class="btn btn-primary" onclick="document.getElementById('modalNovoServico').classList.add('active')">Adicionar Serviço</button>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- Modal Novo Serviço -->
+<div class="modal-overlay" id="modalNovoServico">
+  <div class="modal-content" style="max-width: 500px;">
+    <div class="modal-header">
+      <h3>Monitorar Novo Serviço</h3>
+      <button class="modal-close" onclick="document.getElementById('modalNovoServico').classList.remove('active')">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <form action="{{ url_for('monitoramento.novo_servico') }}" method="POST">
+      <div class="modal-body" style="display: grid; gap: 1rem;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Nome de Exibição *</label>
+          <input type="text" name="nome" class="form-control" placeholder="Ex: Servidor de Arquivos" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Tipo de Verificação *</label>
+          <select name="tipo" id="tipo-check" class="form-control" required onchange="togglePortField()">
+            <option value="ping">Ping (ICMP)</option>
+            <option value="porta">Conexão TCP (Porta)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Endereço IP ou Domínio *</label>
+          <input type="text" name="endereco" class="form-control" placeholder="Ex: 192.168.0.10" required>
+        </div>
+        <div class="form-group" id="port-field" style="margin-bottom: 0; display: none;">
+          <label class="form-label">Número da Porta *</label>
+          <input type="number" name="porta" id="porta-input" class="form-control" placeholder="Ex: 80, 443, 3389">
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('modalNovoServico').classList.remove('active')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Serviço</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function togglePortField() {
+    const tipo = document.getElementById('tipo-check').value;
+    const portField = document.getElementById('port-field');
+    const portInput = document.getElementById('porta-input');
+    
+    if (tipo === 'porta') {
+      portField.style.display = 'block';
+      portInput.required = true;
+    } else {
+      portField.style.display = 'none';
+      portInput.required = false;
+      portInput.value = '';
+    }
+  }
+
+  async function checkService(cardEl) {
+    const id = cardEl.getAttribute('data-id');
+    const indicator = cardEl.querySelector('.status-indicator');
+    const textStatus = cardEl.querySelector('.status-text');
+    const lastCheck = cardEl.querySelector('.last-check-text');
+    
+    // Status visual de "Verificando"
+    indicator.style.background = '#eab308'; // Amarelo
+    indicator.style.boxShadow = '0 0 8px #eab308';
+    textStatus.innerText = "Verificando...";
+    textStatus.style.color = '#eab308';
+    cardEl.style.borderLeftColor = '#eab308';
+    
+    try {
+      const response = await fetch(`/monitoramento/api/check/${id}`, { method: 'POST' });
+      const data = await response.json();
+      
+      if (data.status === 'success') {
+        if (data.estado_atual === 'Online') {
+          indicator.style.background = '#10b981'; // Verde
+          indicator.style.boxShadow = '0 0 12px rgba(16, 185, 129, 0.6)';
+          textStatus.innerText = "Online";
+          textStatus.style.color = '#10b981';
+          cardEl.style.borderLeftColor = '#10b981';
+        } else {
+          indicator.style.background = '#ef4444'; // Vermelho
+          indicator.style.boxShadow = '0 0 12px rgba(239, 68, 68, 0.6)';
+          textStatus.innerText = "Offline";
+          textStatus.style.color = '#ef4444';
+          cardEl.style.borderLeftColor = '#ef4444';
+        }
+        lastCheck.innerText = data.ultima_verificacao;
+      }
+    } catch(err) {
+      indicator.style.background = '#6b7280';
+      textStatus.innerText = "Erro ao checar";
+      textStatus.style.color = '#6b7280';
+    }
+  }
+
+  async function checkAllServices() {
+    const btn = document.getElementById('btn-refresh-all');
+    btn.disabled = true;
+    
+    // Anima o icone
+    const svg = btn.querySelector('svg');
+    svg.style.transition = "transform 1s";
+    svg.style.transform = "rotate(360deg)";
+    
+    const cards = document.querySelectorAll('.service-mon-card');
+    
+    // Usamos Promise.allSettled para não bloquear um ao outro e rodarem em paralelo
+    const promises = Array.from(cards).map(card => checkService(card));
+    await Promise.allSettled(promises);
+    
+    btn.disabled = false;
+    setTimeout(() => { svg.style.transform = "rotate(0deg)"; svg.style.transition = "none"; }, 1000);
+  }
+
+  // Auto-refresh a cada 60 segundos
+  setInterval(checkAllServices, 60000);
+
+  // Rodar a primeira vez ao abrir a página
+  window.addEventListener('DOMContentLoaded', () => {
+    checkAllServices();
+  });
+</script>
+{% endblock %}
